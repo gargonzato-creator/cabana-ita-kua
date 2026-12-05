@@ -1,68 +1,14 @@
-name: Deploy GitHub Pages
+# GitHub Actions no puede activar Pages en este repositorio
+# ("Resource not accessible by integration"). El sitio se publica
+# en gargonzato-creator.github.io/cabana-ita-kua/ con el flujo
+# decode-cabana-ita-kua-sitio.yml de ese repo.
+name: Deploy GitHub Pages (disabled)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  skipped:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Decode site from base64 tarball parts
-        run: |
-          python3 - <<'PY'
-          import base64, io, pathlib, tarfile, shutil
-
-          parts = sorted(pathlib.Path(".").glob("sitio.tar.gz.b64.part*"))
-          if not parts:
-              raise SystemExit("missing sitio.tar.gz.b64.part* files")
-          payload = "".join(p.read_text().strip() for p in parts)
-          raw = base64.b64decode(payload)
-          out = pathlib.Path("_site")
-          if out.exists():
-              shutil.rmtree(out)
-          out.mkdir(parents=True)
-          with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
-              for m in tf.getmembers():
-                  name = pathlib.Path(m.name)
-                  if name.is_absolute() or ".." in name.parts:
-                      raise SystemExit(f"blocked path {m.name}")
-              try:
-                  tf.extractall(out, filter="data")
-              except TypeError:
-                  tf.extractall(out)
-          files = [p for p in out.rglob("*") if p.is_file()]
-          print("extracted", len(files), "files from", [p.name for p in parts])
-          for p in sorted(files):
-              print(p, p.stat().st_size)
-          PY
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - run: echo "Pages for this site is published from gargonzato-creator.github.io/cabana-ita-kua/"
